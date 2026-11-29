@@ -1,0 +1,6 @@
+id,name,title,icon,path,execution
+levantador,Lara Levantamento,Consolidadora & Descobridora de Processos,🧭,./agents/levantador.agent.md,subagent
+researcher,Renato Referencia,Pesquisador de OKR & Padrões Coda,🔍,./agents/researcher.agent.md,subagent
+architect,Aline Arquitetura,Arquiteta do Schema Coda,🏗️,./agents/architect.agent.md,inline
+configurator,Carla Coda,Configuradora Coda (MCP),⚙️,./agents/configurator.agent.md,inline
+reviewer,Vera Veredito,Auditora de Configuração & Documentação,✅,./agents/reviewer.agent.md,subagent

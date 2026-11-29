@@ -1,0 +1,78 @@
+squad_code: "nxz-coda-backoffice"
+purpose: >
+  Configurar o backoffice corporativo da Nexuz no Coda.io (Docs, Pages, Tables,
+  Columns, Views) para OKRs, Metas, Iniciativas e Tarefas. A squad consolida os
+  processos já mapeados (PDD de Vendas em squads/nxz-backoffice-processes + os
+  5 docs em context/contexto do relacionamento/) e levanta gaps dos demais
+  departamentos via descoberta guiada com o usuário, antes de materializar a
+  estrutura no Coda exclusivamente via MCP Coda.
+
+domain: "mixed"  # automation (Coda config) + analysis (process consolidation)
+
+company:
+  name: "Nexuz"
+  tone: "Profissional e acessível"
+  products: "NXZ ERP, NXZ Go, NXZ KDS, NXZ Delivery"
+
+language: "Português (Brasil)"
+
+context:
+  scope: "Backoffice corporativo completo — 6 departamentos"
+  departments:
+    - Vendas (PDD-NXZ-VENDAS-001 já publicado em Run 2026-04-16)
+    - Relacionamento/Implantação/CS (5 docs em context/contexto do relacionamento/)
+    - Marketing (não mapeado — descobrir)
+    - Financeiro/Backoffice (não mapeado — descobrir)
+    - Desenvolvimento (não mapeado — descobrir)
+    - Suporte (não mapeado — descobrir)
+
+  inputs:
+    process_design_document: "squads/nxz-backoffice-processes/output/2026-04-16-165948/v6/process-design-document.md"
+    relationship_context_dir: "context/contexto do relacionamento/"
+    relationship_files:
+      - "jornada-cliente-nxz-interna-v1.0.md"
+      - "jornada-cliente-nxz-externa-v1.0.md"
+      - "playbook-relacionamento-nxz-v1.1.md"
+      - "onboarding-checklist-cadencia-nxz-v1.0.md"
+      - "plano-implantacao-pipefy-nxz-v1.0.md"
+
+  analyst_role: "Consolidador + Descobridor"
+  analyst_responsibilities:
+    - Ler PDD e docs de contexto, extrair entidades (OKR/Meta/Iniciativa/Tarefa) e responsáveis
+    - Identificar gaps (departamentos sem processo mapeado, OKRs trimestrais ausentes, donos não nomeados)
+    - Conduzir checkpoint de descoberta guiada com o usuário para fechar os gaps
+    - Produzir um inventário consolidado dos processos por departamento + OKRs sugeridos
+
+  delivery_level: "Estrutura (vazia) — Doc + Pages + Tables + Columns + Views, sem dados"
+  delivery_notes: |
+    A squad NÃO popula tabelas com OKRs/metas. Entrega o esqueleto modelado no
+    Coda para o time povoar. Pode incluir colunas com select options
+    (status, prioridade), mas não cria linhas de dados.
+
+  configuration_method: "MCP Coda exclusivamente"
+  mcp_reference: "https://coda.io/apis/mcp"
+  mcp_help: "https://help.coda.io/hc/en-us/articles/44722661982989-Connect-to-the-Coda-MCP"
+
+tools_needed:
+  - web_search
+  - web_fetch
+  - mcp__claude_ai_Coda  # MCP Coda — toda configuração passa por aqui
+
+investigation:
+  enabled: false  # sem profiles para investigar — é squad de configuração de backoffice
+
+target_formats: []  # não é squad de conteúdo
+
+design_constraints:
+  - "API → MCP → Playwright order: como MCP Coda já cobre tudo o que precisamos, NÃO usar Playwright"
+  - "Path safety: usar sempre Write tool, nunca Bash mkdir"
+  - "Checkpoints nunca pré-aprovados — usuário precisa confirmar explicitamente em cada um"
+  - "Reaproveitar a estrutura do nxz-clickup-setup como referência (mesmo padrão: research → design → configure → audit), mas adaptado para Coda"
+
+reference_squad: "nxz-clickup-setup"
+reference_notes: >
+  O fluxo geral (research-docs → checkpoint → brainstorm-design → checkpoint →
+  configure → checkpoint → audit → docs → final approval) é uma boa base. A
+  diferença é que aqui temos uma fase prévia de CONSOLIDAÇÃO + DESCOBERTA dos
+  processos (lendo o PDD + relacionamento + entrevistando o usuário para os 4
+  departamentos sem mapeamento).

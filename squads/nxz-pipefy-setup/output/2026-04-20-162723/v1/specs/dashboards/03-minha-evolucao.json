@@ -1,0 +1,233 @@
+{
+  "_meta": {
+    "pipe_id": "307117441",
+    "pipe_name": "Vendas",
+    "dashboard_name": "Minha Evolução — Estratégico",
+    "pdd_reference": "§14.3",
+    "audience": ["Gestão (Sponsor)", "Vendas"],
+    "cadence": "mensal",
+    "description": "Séries temporais e breakdowns estratégicos. 12 meses para MRR, 6 meses demais."
+  },
+  "charts": [
+    {
+      "_id_pdd": "MT-01 (evolução)",
+      "name": "MRR novo / mês",
+      "_description": "Evolução do MRR novo fechado (GANHO) nos últimos 12 meses.",
+      "layout": { "x": 0, "y": 0, "w": 30, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441_FieldValues.field_428488660_agg_sum"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "granularity": "month", "dateRange": "Last 12 months" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO"] }
+          ]
+        },
+        "chartType": "line",
+        "pivotConfig": { "x": ["Pipe_307117441.finishedAt.month"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": false,
+          "xAxis": "Mês", "yAxis": "MRR (R$)", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MT-03 (evolução)",
+      "name": "Ticket médio / mês",
+      "_description": "Evolução do ticket médio nos últimos 6 meses.",
+      "layout": { "x": 30, "y": 0, "w": 20, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441_FieldValues.field_428488660_agg_avg"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "granularity": "month", "dateRange": "Last 6 months" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO"] }
+          ]
+        },
+        "chartType": "area",
+        "pivotConfig": { "x": ["Pipe_307117441.finishedAt.month"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": false,
+          "xAxis": "Mês", "yAxis": "Ticket médio (R$)", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MD-01 (evolução)",
+      "name": "Fechamentos vs Descartes / mês",
+      "_description": "count de GANHO e DESCARTE lado-a-lado por mês. Win Rate visual implícito.",
+      "layout": { "x": 0, "y": 18, "w": 30, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441.currentPhase"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "granularity": "month", "dateRange": "Last 6 months" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO", "DESCARTE"] }
+          ]
+        },
+        "chartType": "bar",
+        "pivotConfig": { "x": ["Pipe_307117441.finishedAt.month"], "y": ["Pipe_307117441.currentPhase", "measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": true,
+          "xAxis": "Mês", "yAxis": "Quantidade", "colorAxis": "Fase"
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MD-02/MD-03 (evolução)",
+      "name": "Ciclo médio / mês",
+      "_description": "Evolução do leadtime médio em horas (GANHO) — nos últimos 6 meses.",
+      "layout": { "x": 30, "y": 18, "w": 20, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.leadtime_hour_agg_avg"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "granularity": "month", "dateRange": "Last 6 months" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO"] }
+          ]
+        },
+        "chartType": "line",
+        "pivotConfig": { "x": ["Pipe_307117441.finishedAt.month"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "low",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": false,
+          "xAxis": "Mês", "yAxis": "Horas", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "PDD §14.3 #4",
+      "name": "Por ICP (QS vs FS vs Fora ICP)",
+      "_description": "Breakdown de count + MRR por ICP nos últimos 6 meses.",
+      "layout": { "x": 0, "y": 36, "w": 25, "h": 15 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count", "Pipe_307117441_FieldValues.field_428488660_agg_sum"],
+          "dimensions": ["Pipe_307117441_FieldValues.field_428488628"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.createdAt", "dateRange": "Last 6 months" }
+          ],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441_FieldValues.field_428488628", "operator": "set" }
+          ]
+        },
+        "chartType": "bar",
+        "pivotConfig": { "x": ["Pipe_307117441_FieldValues.field_428488628"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": true,
+          "xAxis": "ICP", "yAxis": "Qtde / R$", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "PDD §14.3 #5",
+      "name": "Por origem (Inbound/Outbound/Indicação)",
+      "_description": "Breakdown de leads por canal de origem nos últimos 6 meses.",
+      "layout": { "x": 25, "y": 36, "w": 25, "h": 15 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441_FieldValues.field_428488622"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.createdAt", "dateRange": "Last 6 months" }
+          ],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441_FieldValues.field_428488622", "operator": "set" }
+          ]
+        },
+        "chartType": "bar",
+        "pivotConfig": { "x": ["Pipe_307117441_FieldValues.field_428488622"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": true,
+          "xAxis": "Origem", "yAxis": "Leads", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27202 #12",
+      "_gap_id": "G2",
+      "name": "Evolução de fechamento — acumulado semanal",
+      "_description": "Σ MRR acumulado dos deals GANHO por semana, running total. Visão de trajetória de receita.",
+      "layout": { "x": 0, "y": 51, "w": 50, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441_FieldValues.field_428488660_agg_rt"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "granularity": "week", "dateRange": "This year" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO"] }
+          ]
+        },
+        "chartType": "area",
+        "pivotConfig": { "x": ["Pipe_307117441.finishedAt.week"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": false,
+          "xAxis": "Semana", "yAxis": "MRR acumulado (R$)", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_bonus": true,
+      "name": "Novas oportunidades / semana",
+      "_description": "count de cards criados por semana nos últimos 3 meses — tempo de rampa.",
+      "layout": { "x": 0, "y": 69, "w": 50, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.createdAt", "granularity": "week", "dateRange": "Last 3 months" }
+          ],
+          "filters": []
+        },
+        "chartType": "bar",
+        "pivotConfig": { "x": ["Pipe_307117441.createdAt.week"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": true,
+          "xAxis": "Semana", "yAxis": "Novos leads", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    }
+  ]
+}

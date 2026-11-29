@@ -1,0 +1,201 @@
+{
+  "_meta": {
+    "pipe_id": "307117441",
+    "pipe_name": "Vendas",
+    "dashboard_name": "Meu Dia — Operacional",
+    "pdd_reference": "§14.1",
+    "audience": ["Ops de Vendas"],
+    "cadence": "diário",
+    "description": "Visão operacional diária. 6 números com barra de progresso vs metas do PDD §8.1-8.2."
+  },
+  "charts": [
+    {
+      "_id_pdd": "MT-01",
+      "name": "MRR novo este mês",
+      "_description": "Σ MRR dos deals que atingiram GANHO no mês corrente. Meta: R$ 8.000/mês.",
+      "layout": { "x": 0, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441_FieldValues.field_428488660_agg_sum"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "high",
+          "showGoal": true, "showGoalValue": 8000,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MT-02",
+      "name": "Fechamentos este mês",
+      "_description": "count(GANHO) no mês corrente. Meta: 3/mês.",
+      "layout": { "x": 10, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "high",
+          "showGoal": true, "showGoalValue": 3,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MT-03",
+      "name": "Ticket médio este mês",
+      "_description": "avg(MRR) dos GANHO no mês. Meta: R$ 2.700.",
+      "layout": { "x": 20, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441_FieldValues.field_428488660_agg_avg"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "high",
+          "showGoal": true, "showGoalValue": 2700,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MA-01",
+      "name": "Demos agendadas este mês",
+      "_description": "count de cards que entraram em Demo Agendada no mês. Meta: 8/mês.",
+      "layout": { "x": 30, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441_PhaseTimeHistory.firstTimeIn", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441_PhaseTimeHistory.phaseName", "operator": "equals", "values": ["Demo Agendada"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "high",
+          "showGoal": true, "showGoalValue": 8,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MA-02",
+      "name": "Propostas enviadas este mês",
+      "_description": "count de cards que entraram em Proposta no mês. Meta: 5/mês.",
+      "layout": { "x": 40, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441_PhaseTimeHistory.firstTimeIn", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441_PhaseTimeHistory.phaseName", "operator": "equals", "values": ["Proposta"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "high",
+          "showGoal": true, "showGoalValue": 5,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MA-03",
+      "name": "Leads outbound esta semana",
+      "_description": "count de cards criados esta semana com Origem=Outbound. Meta: 3/semana.",
+      "layout": { "x": 0, "y": 12, "w": 25, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.createdAt", "dateRange": "This week" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441_FieldValues.field_428488622", "operator": "equals", "values": ["Outbound"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "high",
+          "showGoal": true, "showGoalValue": 3,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_bonus": true,
+      "name": "Pipeline aberto (R$)",
+      "_description": "Σ MRR dos deals em phases ativas (não GANHO/DESCARTE). Proxy de saúde do funil.",
+      "layout": { "x": 25, "y": 12, "w": 25, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441_FieldValues.field_428488660_agg_sum"],
+          "timeDimensions": [],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "notEquals", "values": ["GANHO", "DESCARTE"] },
+            { "member": "Pipe_307117441_FieldValues.field_428488660", "operator": "set" }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    }
+  ]
+}

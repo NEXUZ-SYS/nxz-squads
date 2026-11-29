@@ -434,3 +434,42 @@ Todos esses pontos foram descobertos empiricamente — pular algum = retrabalho:
 - [ ] `scheduler` event + ação útil = bloqueado → usar external cron
 - [ ] Rate limit 500 req/30s → delay 500ms entre mutations
 - [ ] Emojis em JSON: passar `ensure_ascii=False` no `json.dumps` (surrogate pairs quebram GraphQL)
+- [ ] **Statement fields**: `label="Statement-{uuid}"` + `description="<p>texto</p>"` — NUNCA texto descritivo longo em `label` (quebra card drawer renderer com "Algo deu errado")
+- [ ] **Field Conditions**: `field_address` = **internal_id numérico** (não slug) + cada phaseFieldId alvo precisa de **par show(whenEvaluator=true)+hide(whenEvaluator=false)**. Validar rodando `conditionalField(cardId, repoId) { fieldsToHide { __typename } }` após criar — INTERNAL_SERVER_ERROR = FC malformada quebrando TODO o pipe
+- [ ] **Quando algo não renderiza no UI mas API retorna dados**: comparar campo-a-campo com pipe template oficial ([Sample] Funil de Vendas = 307118663 ou CRM Template) — o schema público do Pipefy é permissivo demais, só templates oficiais mostram o pattern real aceito pelo frontend
+
+## Pattern descoberto 2026-04-23: Statement fields + Field Conditions corretos
+
+### Statement correto (CRM pattern)
+
+```
+label:        "Statement-{uuid}"             # curto, ~45 chars, identificador
+description:  "<p>Conteúdo humano</p>"       # HTML, renderiza abaixo do label no card
+```
+
+Anti-pattern que quebra: `label: "— Minha instrução longa com 120 chars..."` sem description.
+
+### Field Condition correto (CRM pattern)
+
+```json
+{
+  "name": "FC-XX — ...",
+  "phaseId": "<phase_id>",
+  "actions": [
+    { "actionId": "show", "phaseFieldId": "<internal_id>", "whenEvaluator": true },
+    { "actionId": "hide", "phaseFieldId": "<internal_id>", "whenEvaluator": false }
+  ],
+  "condition": {
+    "expressions": [
+      { "id": "", "field_address": "<internal_id_gatilho>", "value": "X", "operation": "equals", "structure_id": 0 }
+    ],
+    "expressions_structure": [[0]]
+  }
+}
+```
+
+Para N fields alvo: adicionar 2 actions (show+hide) por field. `field_address` é SEMPRE internal_id numérico como string, nunca slug.
+
+### Debug template obrigatório quando bug aparenta ser UI-only
+
+`scripts/templates/debug-card-render.js` — captura `console.error`, `pageerror` e GraphQL responses com `errors`. Revela bugs silenciosos que sniff tradicional não pega (ex.: `conditionalField` returning `INTERNAL_SERVER_ERROR`, Apollo errors, React exceptions).

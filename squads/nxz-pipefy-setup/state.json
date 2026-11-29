@@ -1,7 +1,7 @@
 {
   "squad": "nxz-pipefy-setup",
   "status": "running",
-  "step": { "current": 8, "total": 11, "label": "checkpoint-review-config (refactor contatos aplicado)" },
+  "step": { "current": 9, "total": 11, "label": "audit-configuration (dashboards criados 2026-04-23)" },
   "agents": [
     { "id": "researcher", "name": "Rita Pesquisa", "icon": "🔍", "status": "done", "deliverTo": null, "desk": { "col": 1, "row": 1 } },
     { "id": "architect", "name": "Paulo Pipes", "icon": "📐", "status": "done", "deliverTo": null, "desk": { "col": 2, "row": 1 } },
@@ -109,17 +109,45 @@
       },
       "automations_external_cron": ["A-05", "A-06", "A-10", "A-15-merged-into-A-04", "A-16"],
       "field_conditions": {
-        "FC-01": "306681511",
-        "FC-02": "306681512",
-        "FC-03": "306681513",
-        "FC-04": "306681514",
-        "FC-05": "306681515",
-        "FC-06": "306681516"
+        "FC-01": "306687446",
+        "FC-02": "306687447",
+        "FC-03": "306687448",
+        "FC-04": "306687449",
+        "FC-05": "306687450",
+        "FC-06": "306687451",
+        "_note": "Recriadas 2026-04-23 (spec v2) — pattern correto: field_address=internal_id numérico + par show(whenEvaluator=true)+hide(whenEvaluator=false) por field alvo. V1 antigas (306681511..516) criadas com field_address=slug causavam conditionalField=INTERNAL_SERVER_ERROR + Fase atual vazio no card drawer."
+      },
+      "dashboards_created_2026_04_23": {
+        "endpoint": "https://dashboards-cubestore.pipefy.com/graphql",
+        "auth": "JWT capturado de live request (sem prefix Bearer)",
+        "mutations": ["CreateDashboard", "CreateChart", "UpdateChart"],
+        "grid_columns": 30,
+        "dashboards": {
+          "190625": { "name": "Meu Dia — Operacional", "charts": 7, "spec": "01-meu-dia.json" },
+          "190626": { "name": "Qualificação — Ops de Vendas", "charts": 9, "spec": "00-qualificacao.json" },
+          "190627": { "name": "Meu Funil — Diagnóstico", "charts": 10, "spec": "02-meu-funil.json" },
+          "190628": { "name": "Minha Evolução — Estratégico", "charts": 8, "spec": "03-minha-evolucao.json" }
+        },
+        "total_charts": 34,
+        "kpis_covered_pdd": "15/16 (MD-09 Reativação Nutrição = v2)",
+        "specs_path": "squads/nxz-pipefy-setup/output/2026-04-20-162723/v1/specs/dashboards/"
+      },
+      "statements_fixed_2026_04_23": {
+        "pattern": "label='Statement-<uuid>' + description='<p>content</p>'",
+        "reason": "Labels longos descritivos (>100 chars) quebravam renderer do drawer com 'Algo deu errado' toasts. Pattern descoberto comparando com CRM template 307118663.",
+        "fixed": [
+          "Qualificação: checklist_bin_rio_6_itens, marcos_pod",
+          "Novo Lead: a_o_ops_atribuir_... (full slug)",
+          "Demo Agendada: prepara_o_confirmar_...",
+          "Proposta: aceite, precifica_o_v1_manual...",
+          "Fechamento: ordem_de_preenchimento_...",
+          "DESCARTE: bloqueio_absoluto_..."
+        ]
       }
     }
   },
-  "resume_instructions": "Refactor Contatos aplicado 2026-04-22. Próximo: usuário pode rodar sniff-connector-filter.js para capturar mutation do filtro dinâmico no contatos_do_deal_1; Vera faz review; Teo gera documentação.",
+  "resume_instructions": "Dashboards criados 2026-04-23: 4 painéis / 34 charts no pipe 307117441 via mutation CreateDashboard+CreateChart+UpdateChart no cubestore. Endpoint novo descoberto: dashboards-cubestore.pipefy.com/graphql (usa Cube.js). Todos renderizando dados reais do pipe (2 leads em Qualificação, 1 demo agendada). PDD v6 §14.4 adicionada com mapa KPI→widget→campo-fonte. Próximo: (a) instrumentação operacional — disciplina de preencher MRR no GANHO, Status demo, Motivo descarte; (b) external cron A-05/06/10/16; (c) DPAs LGPD antes do go-live.",
   "startedAt": "2026-04-20T16:27:23-03:00",
-  "updatedAt": "2026-04-22T09:45:00-03:00",
+  "updatedAt": "2026-04-23T12:00:00-03:00",
   "pausedAt": null
 }

@@ -1,0 +1,16 @@
+{
+  "squad": "nxz-coda-backoffice",
+  "status": "completed",
+  "step": { "current": 13, "total": 13, "label": "checkpoint-final-approval" },
+  "agents": [
+    { "id": "levantador", "name": "Lara Levantamento", "icon": "🧭", "status": "done", "desk": { "col": 1, "row": 1 } },
+    { "id": "researcher", "name": "Renato Referencia", "icon": "🔍", "status": "done", "desk": { "col": 2, "row": 1 } },
+    { "id": "architect", "name": "Aline Arquitetura", "icon": "🏗️", "status": "done", "desk": { "col": 3, "row": 1 } },
+    { "id": "configurator", "name": "Carla Coda", "icon": "⚙️", "status": "done", "desk": { "col": 1, "row": 2 } },
+    { "id": "reviewer", "name": "Vera Veredito", "icon": "✅", "status": "done", "desk": { "col": 2, "row": 2 } }
+  ],
+  "handoff": { "from": "reviewer", "to": null, "message": "Auditoria APROVADA (96%) e 3 documentos do time gerados. Pronto para aprovação final.", "completedAt": "2026-05-16T15:35:52Z" },
+  "startedAt": "2026-05-16T15:35:52Z",
+  "updatedAt": "2026-05-16T15:35:52Z",
+  "completedAt": "2026-05-16T15:35:52Z"
+}

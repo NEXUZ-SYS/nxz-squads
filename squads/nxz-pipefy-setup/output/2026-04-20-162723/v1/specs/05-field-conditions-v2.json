@@ -1,0 +1,114 @@
+{
+  "_description": "6 Field Conditions (v2 — pattern correto CRM). field_address=internal_id numérico; cada phaseFieldId ganha par show(true)+hide(false). Criado 2026-04-23 para corrigir bug conditionalField=INTERNAL_SERVER_ERROR.",
+  "_mutation": "createFieldCondition (name, phaseId, actions, condition) { fieldCondition { id } }",
+  "_endpoint": "https://app.pipefy.com/queries (via CSRF replay)",
+  "pipe_id": "307117441",
+  "field_conditions": [
+    {
+      "id": "FC-01",
+      "variables": {
+        "name": "FC-01 — Consent LGPD se Inbound",
+        "phaseId": "342928165",
+        "actions": [
+          { "actionId": "show", "phaseFieldId": "428488624", "whenEvaluator": true },
+          { "actionId": "hide", "phaseFieldId": "428488624", "whenEvaluator": false }
+        ],
+        "condition": {
+          "expressions": [
+            { "id": "", "field_address": "428488622", "value": "Inbound", "operation": "equals", "structure_id": 0 }
+          ],
+          "expressions_structure": [[0]]
+        }
+      }
+    },
+    {
+      "id": "FC-02",
+      "variables": {
+        "name": "FC-02 — Campos de indicação",
+        "phaseId": "342928165",
+        "actions": [
+          { "actionId": "show", "phaseFieldId": "428488625", "whenEvaluator": true },
+          { "actionId": "hide", "phaseFieldId": "428488625", "whenEvaluator": false },
+          { "actionId": "show", "phaseFieldId": "428488626", "whenEvaluator": true },
+          { "actionId": "hide", "phaseFieldId": "428488626", "whenEvaluator": false }
+        ],
+        "condition": {
+          "expressions": [
+            { "id": "", "field_address": "428488622", "value": "Indicação", "operation": "equals", "structure_id": 0 }
+          ],
+          "expressions_structure": [[0]]
+        }
+      }
+    },
+    {
+      "id": "FC-03",
+      "variables": {
+        "name": "FC-03 — Campos de outbound",
+        "phaseId": "342928165",
+        "actions": [
+          { "actionId": "show", "phaseFieldId": "428488627", "whenEvaluator": true },
+          { "actionId": "hide", "phaseFieldId": "428488627", "whenEvaluator": false },
+          { "actionId": "show", "phaseFieldId": "428488628", "whenEvaluator": true },
+          { "actionId": "hide", "phaseFieldId": "428488628", "whenEvaluator": false }
+        ],
+        "condition": {
+          "expressions": [
+            { "id": "", "field_address": "428488622", "value": "Outbound", "operation": "equals", "structure_id": 0 }
+          ],
+          "expressions_structure": [[0]]
+        }
+      }
+    },
+    {
+      "id": "FC-04",
+      "variables": {
+        "name": "FC-04 — Aceite verbal se demo com aceite",
+        "phaseId": "342928172",
+        "actions": [
+          { "actionId": "show", "phaseFieldId": "428488650", "whenEvaluator": true },
+          { "actionId": "hide", "phaseFieldId": "428488650", "whenEvaluator": false }
+        ],
+        "condition": {
+          "expressions": [
+            { "id": "", "field_address": "428488649", "value": "Realizada com aceite", "operation": "equals", "structure_id": 0 }
+          ],
+          "expressions_structure": [[0]]
+        }
+      }
+    },
+    {
+      "id": "FC-05",
+      "variables": {
+        "name": "FC-05 — Qual concorrente se motivo=6",
+        "phaseId": "342928176",
+        "actions": [
+          { "actionId": "show", "phaseFieldId": "428488673", "whenEvaluator": true },
+          { "actionId": "hide", "phaseFieldId": "428488673", "whenEvaluator": false }
+        ],
+        "condition": {
+          "expressions": [
+            { "id": "", "field_address": "428488672", "value": "6. Perdeu pra concorrente", "operation": "equals", "structure_id": 0 }
+          ],
+          "expressions_structure": [[0]]
+        }
+      }
+    },
+    {
+      "id": "FC-06",
+      "variables": {
+        "name": "FC-06 — Último canal tentado se motivo=9",
+        "phaseId": "342928176",
+        "actions": [
+          { "actionId": "show", "phaseFieldId": "428488674", "whenEvaluator": true },
+          { "actionId": "hide", "phaseFieldId": "428488674", "whenEvaluator": false }
+        ],
+        "condition": {
+          "expressions": [
+            { "id": "", "field_address": "428488672", "value": "9. Sumiu/sem resposta", "operation": "equals", "structure_id": 0 }
+          ],
+          "expressions_structure": [[0]]
+        }
+      }
+    }
+  ]
+}

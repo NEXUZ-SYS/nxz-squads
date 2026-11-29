@@ -152,21 +152,68 @@ curl -s -H "$HOST_HDR" -H "$AUTH" \
 
 **Pattern:** GET first (idempotency check) → if missing, POST.
 
+**⚠️ Pré-flight OBRIGATÓRIO em stack virgem/`reset.sh`** (ver `references/known-limitations.md` L1+L6):
 ```bash
-# Create Company
+# L1: Warehouse Type 'Transit' ausente no bootstrap v16 → Company POST falha HTTP 417
+curl -s -X POST -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+     -d '{"name":"Transit"}' "$BASE/api/resource/Warehouse%20Type"
+
+# L6: Party Type 0 records no bootstrap → AR/AP reports falham SQL 1064
+curl -s -X POST -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+     -d '{"party_type":"Customer","account_type":"Receivable"}' "$BASE/api/resource/Party%20Type"
+curl -s -X POST -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+     -d '{"party_type":"Supplier","account_type":"Payable"}' "$BASE/api/resource/Party%20Type"
+```
+
+```bash
+# Create Company (v16 — usar template BR correto, ver L3)
 curl -s -X POST -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
      -d '{
        "company_name": "Nexuz Sistemas Inteligentes Ltda",
        "abbr": "NEXUZ",
        "default_currency": "BRL",
        "country": "Brazil",
-       "chart_of_accounts": "Brazil - Default COA"
+       "chart_of_accounts": "Brasileira - Planilha de Contas",
+       "tax_id": "00.000.000/0001-00"
      }' \
      $BASE/api/resource/Company | jq .
 # → { "data": { "name": "Nexuz Sistemas Inteligentes Ltda", ... } }
 ```
 
 **Always capture `data.name`** — PK natural do Frappe.
+
+### 3b. Pós-configuração OBRIGATÓRIA (desbloqueia browser login)
+
+Após criar Company+FY+COA via REST, é preciso marcar o setup wizard como completo e limpar o `desktop:home_page` — senão o browser fica em loop no Welcome Wizard (ver L5):
+
+```bash
+# 1. is_setup_complete=1 em Installed Application (frappe + erpnext) — fonte de verdade v16
+docker exec nxz-backend-1 bench --site erpnext.localhost execute \
+  frappe.db.set_value --kwargs \
+  '{"dt":"Installed Application","dn":{"app_name":"frappe"},"field":"is_setup_complete","val":1}'
+docker exec nxz-backend-1 bench --site erpnext.localhost execute \
+  frappe.db.set_value --kwargs \
+  '{"dt":"Installed Application","dn":{"app_name":"erpnext"},"field":"is_setup_complete","val":1}'
+
+# 2. desktop:home_page fica travado em 'setup-wizard' no bootstrap → limpar
+docker exec nxz-backend-1 bash -c 'cd /home/frappe/frappe-bench && echo "import frappe; frappe.db.set_default(\"desktop:home_page\", \"home\"); frappe.db.commit()" | bench --site erpnext.localhost console'
+
+# 3. System Settings: país/língua/timezone/formatos BR + default_app
+curl -s -X PUT -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  "$BASE/api/resource/System%20Settings/System%20Settings" \
+  -d '{"country":"Brazil","language":"pt-BR","time_zone":"America/Sao_Paulo","date_format":"dd/mm/yyyy","number_format":"#.###,##","first_day_of_the_week":"Sunday","default_app":"erpnext"}'
+
+# 4. Administrator: idioma + timezone
+curl -s -X PUT -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  "$BASE/api/resource/User/Administrator" \
+  -d '{"language":"pt-BR","time_zone":"America/Sao_Paulo"}'
+
+# 5. Clear cache + restart backend (invalida request_cache e client_cache)
+docker exec nxz-backend-1 bench --site erpnext.localhost clear-cache
+docker restart nxz-backend-1
+```
+
+Validar: browser em `http://localhost:$PORT/desk` deve mostrar grid de módulos (Organização, Contabilidade, Vendas…), não o Welcome Wizard.
 
 ### 4. Update records via REST
 

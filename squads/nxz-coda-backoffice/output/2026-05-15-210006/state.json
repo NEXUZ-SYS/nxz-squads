@@ -1,0 +1,16 @@
+{
+  "squad": "nxz-coda-backoffice",
+  "status": "completed",
+  "step": { "current": 8, "total": 13, "label": "checkpoint-approve-schema (model-only — encerrado por escopo)" },
+  "agents": [
+    { "id": "levantador", "name": "Lara Levantamento", "icon": "🧭", "status": "done", "desk": { "col": 1, "row": 1 } },
+    { "id": "researcher", "name": "Renato Referencia", "icon": "🔍", "status": "done", "desk": { "col": 2, "row": 1 } },
+    { "id": "architect", "name": "Aline Arquitetura", "icon": "🏗️", "status": "done", "desk": { "col": 3, "row": 1 } },
+    { "id": "configurator", "name": "Carla Coda", "icon": "⚙️", "status": "idle", "desk": { "col": 1, "row": 2 } },
+    { "id": "reviewer", "name": "Vera Veredito", "icon": "✅", "status": "idle", "desk": { "col": 2, "row": 2 } }
+  ],
+  "handoff": { "from": "architect", "to": null, "message": "Schema v6 aprovado. Run model-only encerrado no Step 08; configuração (Steps 09-13) fica para run futuro.", "completedAt": "2026-05-16T09:00:00Z" },
+  "startedAt": "2026-05-15T21:00:06Z",
+  "updatedAt": "2026-05-16T09:00:00Z",
+  "completedAt": "2026-05-16T09:00:00Z"
+}

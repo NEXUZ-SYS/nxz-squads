@@ -52,6 +52,7 @@ fi
 # Export args for the Playwright test
 export PIPEFY_ARGS="$ARGS_JSON"
 export PIPEFY_BROWSER_PROFILE="$PROFILE_DIR"
+export PIPEFY_PROJECT_ROOT="$PROJECT_ROOT"
 
 # Load Pipefy credentials from .env
 export PIPEFY_API_TOKEN="${PIPEFY_API_TOKEN:-$(grep '^PIPEFY_API_TOKEN=' "$PROJECT_ROOT/.env" 2>/dev/null | cut -d= -f2 || echo '')}"

@@ -1,0 +1,4 @@
+pipeline:
+  name: "Coda Backoffice Pipeline"
+  version: "1.0.0"
+  steps_dir: steps/

@@ -1,0 +1,109 @@
+squad:
+  code: nxz-coda-backoffice
+  name: "Coda Backoffice — Nexuz"
+  description: >
+    Squad especialista em consolidar processos já mapeados (PDD de Vendas + 5
+    docs de relacionamento), descobrir gaps dos 4 departamentos sem mapeamento
+    (Marketing, Financeiro, Desenvolvimento, Suporte), desenhar o esquema do
+    backoffice em Coda (Doc, Pages, Tables, Columns, Views) e materializar a
+    estrutura via MCP Coda (Playwright CLI só de fallback). Tabelas operacionais
+    ficam vazias; lookups são semeadas. Entrega esqueleto para o time povoar.
+  icon: "🏗️"
+  version: "1.0.0"
+  language: "Português (Brasil)"
+  performance_mode: high
+  created: "2026-05-15"
+
+  skills:
+    - web_search
+    - web_fetch
+    - mcp__claude_ai_Coda   # PRIMÁRIA — toda configuração e auditoria Coda passa aqui.
+                            # NÃO é skill da pasta skills/ — é um MCP server conectado
+                            # no ambiente. O runner não deve tentar instalar; basta o MCP estar ativo.
+    - playwright-cli        # FALLBACK — só quando o MCP Coda não cobre uma feature.
+                            # Skill nativa do Claude Code (Skill tool), não pasta skills/.
+
+  skill_policy:
+    mcp__claude_ai_Coda:
+      required: true
+      scope: >
+        Qualquer leitura, criação, atualização ou auditoria em recursos Coda
+        (Doc, Pages, Subpages, Tables, Columns, Views, Select options). O MCP
+        Coda é a via PRIMÁRIA e cobre a maioria das primitivas. Política
+        definida pelo usuário (run 2026-05-15-210006): MCP primeiro; se uma
+        feature específica não existir no MCP, é permitido usar Playwright CLI
+        como último recurso.
+      enforcement:
+        - "Antes de qualquer operação Coda, chamar mcp__claude_ai_Coda__whoami"
+        - "Respeitar a ordem das camadas: Doc → Pages → Lookups → Operacionais → Relations → Views"
+        - "NÃO popular dados nas tabelas operacionais — table_rows_manage só para select options e seed das 3 lookups (Departamentos, Pessoas, Ciclos)"
+        - "Tentar SEMPRE o MCP primeiro; só recorrer ao Playwright CLI quando o MCP comprovadamente não expõe a feature, registrando o motivo no log"
+        - "Ao encontrar limitação do MCP Coda, registrar em audit-report.md e decidir: Playwright CLI (se viável) ou 'Manual required' + guia manual"
+        - "Auditoria final precisa ler estado REAL via MCP (page_read, table_columns_read), não apenas o log"
+    playwright-cli:
+      required: false
+      scope: >
+        Fallback exclusivo para features do Coda não cobertas pelo MCP. Sempre
+        via Playwright CLI contra o perfil de browser persistente — NUNCA
+        Playwright MCP. Cada uso deve ser justificado no configuration-log.
+
+  data:
+    - pipeline/data/research-brief.md
+    - pipeline/data/domain-framework.md
+    - pipeline/data/quality-criteria.md
+    - pipeline/data/output-examples.md
+    - pipeline/data/anti-patterns.md
+
+  pipeline:
+    - step: 1
+      name: "checkpoint-config"
+      file: pipeline/steps/step-01-checkpoint-config.md
+
+    - step: 2
+      name: "consolidate-processes"
+      file: pipeline/steps/step-02-consolidate-processes.md
+
+    - step: 3
+      name: "checkpoint-discovery-gaps"
+      file: pipeline/steps/step-03-checkpoint-discovery-gaps.md
+
+    - step: 4
+      name: "checkpoint-research-focus"
+      file: pipeline/steps/step-04-checkpoint-research-focus.md
+
+    - step: 5
+      name: "research-coda-okr"
+      file: pipeline/steps/step-05-research-coda-okr.md
+
+    - step: 6
+      name: "checkpoint-approve-research"
+      file: pipeline/steps/step-06-checkpoint-approve-research.md
+
+    - step: 7
+      name: "design-coda-schema"
+      file: pipeline/steps/step-07-design-coda-schema.md
+
+    - step: 8
+      name: "checkpoint-approve-schema"
+      file: pipeline/steps/step-08-checkpoint-approve-schema.md
+
+    - step: 9
+      name: "configure-coda"
+      file: pipeline/steps/step-09-configure-coda.md
+
+    - step: 10
+      name: "checkpoint-review-config"
+      file: pipeline/steps/step-10-checkpoint-review-config.md
+
+    - step: 11
+      name: "audit-configuration"
+      file: pipeline/steps/step-11-audit-configuration.md
+      on_reject: 9
+
+    - step: 12
+      name: "generate-documentation"
+      file: pipeline/steps/step-12-generate-documentation.md
+
+    - step: 13
+      name: "checkpoint-final-approval"
+      file: pipeline/steps/step-13-checkpoint-final-approval.md

@@ -199,3 +199,88 @@ Documento seed baseado em:
 - `frappe_docker/docs/nxz/troubleshooting.md`
 - Frappe REST API docs oficiais
 - Aprendizados prévios da squad pipefy (padrão "sempre validar post-POST" aplicado aqui também)
+
+### 2026-04-23 — findings v16 empíricos (validados contra frappe 16.16.0 + erpnext 16.15.0)
+
+#### L1 — Bootstrap bug: Warehouse Type `Transit` ausente
+`POST /api/resource/Company` em stack recém-`reset.sh` falha com HTTP 417 `LinkValidationError: Could not find Warehouse Type: Transit`. Causa: `company.py.create_default_warehouses()` tenta criar warehouse `Goods In Transit` com `warehouse_type=Transit`, mas doctype `Warehouse Type` fica com 0 records no bootstrap v16.
+
+**Pré-flight antes de criar Company:**
+```bash
+curl -s -X POST "$BASE/api/resource/Warehouse%20Type" \
+     -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+     -d '{"name":"Transit"}'
+```
+
+#### L2 — Campo removido: `Global Defaults.current_fiscal_year`
+Validado: 0 resultados em `DocField` para fieldname `current_fiscal_year` em todo o schema v16. Field foi removido. No v16 o Fiscal Year corrente é inferido automaticamente da data atual dentro de `year_start_date` ↔ `year_end_date`.
+
+**Ação**: nunca tentar setar esse campo. Basta criar um Fiscal Year cobrindo a data atual.
+
+#### L3 — Template COA BR: nome mudou
+Nome v16 correto: **`"Brasileira - Planilha de Contas"`** (NÃO `"Brazil - Default COA"`). Nome errado causa HTTP 500 (`AttributeError`). Validar via:
+```bash
+curl -H "$HOST_HDR" -H "$AUTH" \
+  "$BASE/api/method/erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country?country=Brazil&with_standard=true"
+# → {"message":["Brasileira - Planilha de Contas","Standard","Standard with Numbers"]}
+```
+
+#### L4 — Path do módulo `chart_of_accounts` mudou no v16
+Correto v16: `erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.*`
+Antigo v14/v15: `erpnext.accounts.doctype.chart_of_accounts.chart_of_accounts.*`
+Diferença: agora sob `doctype/account/` em vez de `doctype/chart_of_accounts/` direto.
+
+#### L5 — Welcome Wizard bloqueia browser após setup via REST (CRÍTICO)
+**Sintoma**: após criar Company+FY+COA via REST, usuário abre browser e fica em loop entre `/desk` e `/desk/setup-wizard/0`, mesmo com dados populados.
+
+**Causa raiz** (descoberta 2026-04-23 via Playwright trace):
+1. `System Settings.setup_complete` é **derivado** de `Installed Application.is_setup_complete` (para `frappe` e `erpnext`) via `frappe.is_setup_complete()`. Setar `System Settings.setup_complete=1` direto NÃO adianta — o valor é sobrescrito pela função.
+2. Em bootstrap, `frappe.db.get_default("desktop:home_page")` é setado como `'setup-wizard'` e só seria limpo quando o wizard completasse pela UI. Com setup via REST, esse default fica travado → bare `/desk` renderiza setup-wizard → loop.
+
+**Fix completo pós-Company (ORDEM IMPORTA):**
+```bash
+# 1. Marcar is_setup_complete=1 em frappe + erpnext (fonte de verdade)
+docker exec nxz-backend-1 bench --site erpnext.localhost execute \
+  frappe.db.set_value --kwargs \
+  '{"dt":"Installed Application","dn":{"app_name":"frappe"},"field":"is_setup_complete","val":1}'
+docker exec nxz-backend-1 bench --site erpnext.localhost execute \
+  frappe.db.set_value --kwargs \
+  '{"dt":"Installed Application","dn":{"app_name":"erpnext"},"field":"is_setup_complete","val":1}'
+
+# 2. Limpar o default desktop:home_page (estava 'setup-wizard')
+docker exec nxz-backend-1 bash -c 'cd /home/frappe/frappe-bench && echo "import frappe; frappe.db.set_default(\"desktop:home_page\", \"home\"); frappe.db.commit()" | bench --site erpnext.localhost console'
+
+# 3. Preencher System Settings (país/língua/timezone/formatos BR)
+curl -s -X PUT -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  "$BASE/api/resource/System%20Settings/System%20Settings" \
+  -d '{"country":"Brazil","language":"pt-BR","time_zone":"America/Sao_Paulo","date_format":"dd/mm/yyyy","number_format":"#.###,##","default_app":"erpnext"}'
+
+# 4. Perfil do Administrator
+curl -s -X PUT -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  "$BASE/api/resource/User/Administrator" \
+  -d '{"language":"pt-BR","time_zone":"America/Sao_Paulo"}'
+
+# 5. Clear cache + restart backend (invalida client_cache e request_cache)
+docker exec nxz-backend-1 bench --site erpnext.localhost clear-cache
+docker restart nxz-backend-1
+```
+
+**Validação:** browser em `http://localhost:8090/desk` deve mostrar grid de módulos (Organização, Contabilidade, Vendas, etc.), não o wizard.
+
+#### L6 — Party Type bootstrap: 0 records em stack virgem (CRÍTICO para AR/AP)
+**Sintoma**: qualquer relatório Accounts Receivable/Payable Summary falha com SQL 1064 `...party_type IN () AND account_type=NULL...`. Também afeta qualquer transação Payment Entry/Journal Entry que referencie Customer/Supplier.
+
+**Causa**: doctype `Party Type` fica com 0 records após bootstrap. Código em `erpnext/accounts/party.py:949` faz `frappe.get_cached_value("Party Type", party_type, "account_type")` que retorna None, gerando `account_type=NULL` no SQL.
+
+**Fix (pré-flight ANTES de criar qualquer Customer/Supplier ou rodar reports):**
+```bash
+curl -s -X POST -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  "$BASE/api/resource/Party%20Type" \
+  -d '{"party_type":"Customer","account_type":"Receivable"}'
+curl -s -X POST -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  "$BASE/api/resource/Party%20Type" \
+  -d '{"party_type":"Supplier","account_type":"Payable"}'
+# Optional (HR): Employee+Payable, Shareholder+Equity, Member+Receivable
+```
+
+**Validação:** `GET /api/method/frappe.client.get_list?doctype=Party+Type&fields=["name","account_type"]` → retorna pelo menos Customer+Receivable e Supplier+Payable.

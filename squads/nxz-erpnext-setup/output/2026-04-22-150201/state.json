@@ -1,0 +1,38 @@
+{
+  "squad": "nxz-erpnext-setup",
+  "status": "completed",
+  "step": { "current": 13, "total": 13, "label": "checkpoint-final-approval" },
+  "agents": [
+    { "id": "researcher", "name": "Rita Pesquisa", "icon": "🔍", "status": "done", "deliverTo": null, "desk": { "col": 1, "row": 1 } },
+    { "id": "interviewer", "name": "Ana Analista", "icon": "🎙️", "status": "done", "deliverTo": null, "desk": { "col": 2, "row": 1 } },
+    { "id": "architect", "name": "Paulo Processos", "icon": "📐", "status": "done", "deliverTo": null, "desk": { "col": 3, "row": 1 } },
+    { "id": "configurator", "name": "Caio Configurador", "icon": "⚙️", "status": "done", "deliverTo": null, "desk": { "col": 1, "row": 2 } },
+    { "id": "reviewer", "name": "Vera Validação", "icon": "✅", "status": "done", "deliverTo": null, "desk": { "col": 2, "row": 2 } },
+    { "id": "trainer", "name": "Teo Treinamento", "icon": "📚", "status": "done", "deliverTo": null, "desk": { "col": 3, "row": 2 } }
+  ],
+  "handoff": {
+    "from": "trainer",
+    "to": null,
+    "message": "Run concluída — APPROVE 10/10, 5 artefatos gerados, memories.md atualizado, 4 TODOs pendentes para próxima run.",
+    "completedAt": "2026-04-22T15:20:00-03:00"
+  },
+  "pendingWork": {
+    "sponsor_todos": [
+      "Trocar senha Administrator (dev default nxz_admin_dev_password)",
+      "Atualizar Company.tax_id com CNPJ real",
+      "Preencher Company.nxz_inscricao_estadual e nxz_inscricao_municipal",
+      "Avaliar criar usuário email@nxz.ai em vez de usar Administrator"
+    ],
+    "skill_updates": [
+      "Adicionar seed de Warehouse Type: Transit à SKILL.md (pré-flight)",
+      "Remover menção a Global Defaults.current_fiscal_year (não existe no v16)",
+      "Corrigir path chart_of_accounts v16 na SKILL.md",
+      "Criar references/known-limitations.md com findings L1+L2"
+    ],
+    "next_scope": "Núcleo + Master Data (scope 2) — UOMs, Item Groups, Customer Groups, Supplier Groups, Items"
+  },
+  "run_id": "2026-04-22-150201",
+  "startedAt": "2026-04-22T15:02:01-03:00",
+  "completedAt": "2026-04-22T15:20:00-03:00",
+  "updatedAt": "2026-04-22T15:20:00-03:00"
+}

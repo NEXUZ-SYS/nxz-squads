@@ -65,6 +65,7 @@ Aplicar a **matriz de decisão da skill** em cada operação:
 | Layer | Operação | Interface primária | Fallback |
 |---|---|---|---|
 | 0 | Stack lifecycle (build/up/reset/api-key) | bench scripts nxz/ | — |
+| 0.5 | **Pré-flight bootstrap v16** (Warehouse Type: Transit + Party Type Customer/Supplier) | REST | — |
 | 1 | User, Role, API Key | REST (`/api/resource/User`, `Role`) + script nxz/ | — |
 | 2 | Company, Fiscal Year | REST API | — |
 | 3 | Account, Cost Center (COA) | REST API | bench para import CSV se aplicável |
@@ -72,6 +73,56 @@ Aplicar a **matriz de decisão da skill** em cada operação:
 | 5 | Custom Field, Property Setter, Custom Doctype | REST API | bench (migrate) após criar Custom Doctype |
 | 6 | Workflow State, Workflow, Workflow Action Master, Workflow Transition, Server Script | REST API | — |
 | 7 | Webhook, Server Script (API) | REST API | — |
+| 8 | **Pós-wizard** (is_setup_complete + desktop:home_page + System Settings + User + restart backend) | REST + bench | — |
+
+### Pré-flight Layer 0.5 (obrigatório em stack virgem/`reset.sh`)
+
+Bootstrap v16 tem 2 doctypes com 0 records que quebram operações comuns:
+
+```bash
+# L1 — Warehouse Type: Transit (senão POST Company falha HTTP 417)
+curl -s -X POST -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  -d '{"name":"Transit"}' "$BASE/api/resource/Warehouse%20Type"
+
+# L6 — Party Type (senão AR/AP reports falham SQL 1064)
+curl -s -X POST -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  -d '{"party_type":"Customer","account_type":"Receivable"}' "$BASE/api/resource/Party%20Type"
+curl -s -X POST -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  -d '{"party_type":"Supplier","account_type":"Payable"}' "$BASE/api/resource/Party%20Type"
+```
+
+### Pós-wizard Layer 8 (obrigatório após Company+FY+COA)
+
+Sem isso, browser fica em loop no Welcome Wizard (ver known-limitations L5):
+
+```bash
+# is_setup_complete=1 em Installed Application (fonte de verdade v16, NÃO System Settings)
+docker exec nxz-backend-1 bench --site erpnext.localhost execute \
+  frappe.db.set_value --kwargs \
+  '{"dt":"Installed Application","dn":{"app_name":"frappe"},"field":"is_setup_complete","val":1}'
+docker exec nxz-backend-1 bench --site erpnext.localhost execute \
+  frappe.db.set_value --kwargs \
+  '{"dt":"Installed Application","dn":{"app_name":"erpnext"},"field":"is_setup_complete","val":1}'
+
+# Limpar desktop:home_page (ficou travado em 'setup-wizard' no bootstrap)
+docker exec nxz-backend-1 bash -c 'cd /home/frappe/frappe-bench && echo "import frappe; frappe.db.set_default(\"desktop:home_page\",\"home\"); frappe.db.commit()" | bench --site erpnext.localhost console'
+
+# System Settings BR
+curl -s -X PUT -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  "$BASE/api/resource/System%20Settings/System%20Settings" \
+  -d '{"country":"Brazil","language":"pt-BR","time_zone":"America/Sao_Paulo","date_format":"dd/mm/yyyy","number_format":"#.###,##","first_day_of_the_week":"Sunday","default_app":"erpnext"}'
+
+# Administrator BR
+curl -s -X PUT -H "$HOST_HDR" -H "$AUTH" -H "Content-Type: application/json" \
+  "$BASE/api/resource/User/Administrator" \
+  -d '{"language":"pt-BR","time_zone":"America/Sao_Paulo"}'
+
+# Clear cache + restart (invalida request_cache e client_cache)
+docker exec nxz-backend-1 bench --site erpnext.localhost clear-cache
+docker restart nxz-backend-1
+
+# Validar: browser em http://localhost:$PORT/desk deve mostrar grid de módulos
+```
 
 ### Invocação REST API
 

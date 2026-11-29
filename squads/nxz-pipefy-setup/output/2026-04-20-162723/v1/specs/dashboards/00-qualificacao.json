@@ -1,0 +1,266 @@
+{
+  "_meta": {
+    "pipe_id": "307117441",
+    "pipe_name": "Vendas",
+    "dashboard_name": "Qualificação — Ops de Vendas",
+    "pdd_reference": "§14.4 (novo, pós-refactor 2026-04-23)",
+    "audience": ["Ops de Vendas"],
+    "cadence": "diário/semanal",
+    "description": "Painel dedicado ao trabalho de qualificação (Novo Lead + Qualificação). Triagem diária de leads quentes, velocidade de qualificação, no-show rate e carga por operador. Inspirado no Sample 27196 (CRM Qualificação de Leads).",
+    "phases_in_scope": ["Novo Lead (342928169)", "Qualificação (342928170)"]
+  },
+  "charts": [
+    {
+      "_sample_origin": "27196 #8",
+      "name": "Total de leads este mês",
+      "_description": "count de cards criados no mês corrente. Visão de volume inbound+outbound+indicação.",
+      "layout": { "x": 0, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.createdAt", "dateRange": "This month" }
+          ],
+          "filters": []
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27196 #4",
+      "name": "Novos leads esta semana",
+      "_description": "count de cards criados na semana corrente (cadência semanal de outbound).",
+      "layout": { "x": 10, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.createdAt", "dateRange": "This week" }
+          ],
+          "filters": []
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27196 #10",
+      "_id_pdd": "MD-05/06 (proxy ciclo qualificação)",
+      "name": "Tempo médio para qualificação (horas)",
+      "_description": "avg(leadtime) dos cards que saíram de Qualificação no mês (chegaram a Demo Agendada, Pós-demo, etc).",
+      "layout": { "x": 20, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441_PhaseTimeHistory.minutesAggAvg"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441_PhaseTimeHistory.firstTimeIn", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441_PhaseTimeHistory.phaseName", "operator": "equals", "values": ["Qualificação"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "low",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000,
+        "_note": "Se medida 'minutesAggAvg' não existir no cubo real, fallback: Pipe_307117441.leadtime_hour_agg_avg com filter currentPhase='Qualificação'"
+      }
+    },
+    {
+      "_sample_origin": "27196 #7",
+      "_id_pdd": "MA-01 (proxy)",
+      "name": "Contatos agendados este mês",
+      "_description": "count de cards que entraram em Demo Agendada no mês (conversão da qualificação).",
+      "layout": { "x": 30, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441_PhaseTimeHistory.firstTimeIn", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441_PhaseTimeHistory.phaseName", "operator": "equals", "values": ["Demo Agendada"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "high",
+          "showGoal": true, "showGoalValue": 8,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27196 #9",
+      "_id_pdd": "MD-06 (proxy)",
+      "name": "% Leads qualificados (por ICP)",
+      "_description": "Distribuição de leads por ICP (QS / FS / Fora ICP). Proxy de taxa de qualificação.",
+      "layout": { "x": 40, "y": 0, "w": 10, "h": 12 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441_FieldValues.field_428488628"],
+          "timeDimensions": [],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441_FieldValues.field_428488628", "operator": "set" }
+          ]
+        },
+        "chartType": "pie",
+        "pivotConfig": { "x": ["Pipe_307117441_FieldValues.field_428488628"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": true,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27196 #3",
+      "name": "Leads por etapa (Novo Lead + Qualificação)",
+      "_description": "Distribuição de leads ativos nas 2 primeiras fases. Identifica gargalo de intake vs qualificação.",
+      "layout": { "x": 0, "y": 12, "w": 20, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441.currentPhase"],
+          "timeDimensions": [],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["Novo Lead", "Qualificação"] }
+          ]
+        },
+        "chartType": "bar",
+        "pivotConfig": { "x": ["Pipe_307117441.currentPhase"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": true,
+          "xAxis": "Fase", "yAxis": "Leads", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27196 #5",
+      "name": "Leads por operador",
+      "_description": "Leads em Novo Lead + Qualificação por responsável. Equilibra carga operacional.",
+      "layout": { "x": 20, "y": 12, "w": 15, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441_CardAssignees.name"],
+          "timeDimensions": [],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["Novo Lead", "Qualificação"] }
+          ]
+        },
+        "chartType": "bar",
+        "pivotConfig": { "x": ["Pipe_307117441_CardAssignees.name"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": true,
+          "xAxis": "Operador", "yAxis": "Leads", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27196 #6",
+      "_gap_id": "G5",
+      "name": "Tempo médio por operador (leadtime)",
+      "_description": "Média de horas por operador até fechar o card. Ranking de performance.",
+      "layout": { "x": 35, "y": 12, "w": 15, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.leadtime_hour_agg_avg"],
+          "dimensions": ["Pipe_307117441_CardAssignees.name"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "dateRange": "Last 3 months" }
+          ],
+          "order": { "Pipe_307117441.leadtime_hour_agg_avg": "asc" },
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO"] }
+          ]
+        },
+        "chartType": "table",
+        "pivotConfig": { "x": ["Pipe_307117441_CardAssignees.name"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "low",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": true,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27196 #1",
+      "_gap_id": "G4",
+      "name": "Leads quentes (triagem)",
+      "_description": "Tabela de leads em Qualificação marcados como Quente. Foco do dia para Ops de Vendas.",
+      "layout": { "x": 0, "y": 30, "w": 50, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": [],
+          "dimensions": [
+            "Pipe_307117441.title",
+            "Pipe_307117441_FieldValues.field_428488628",
+            "Pipe_307117441_CardLabels.name",
+            "Pipe_307117441_CardAssignees.name"
+          ],
+          "timeDimensions": [],
+          "filters": [
+            { "member": "Pipe_307117441_CardLabels.name", "operator": "equals", "values": ["Quente"] },
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["Qualificação", "Novo Lead"] }
+          ]
+        },
+        "chartType": "table",
+        "pivotConfig": { "x": ["Pipe_307117441.title"], "y": ["Pipe_307117441_CardLabels.name"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 100
+      }
+    }
+  ]
+}

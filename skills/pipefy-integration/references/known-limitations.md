@@ -1,6 +1,6 @@
 # Pipefy — Known Limitations
 
-> Atualizado: 2026-04-22
+> Atualizado: 2026-04-23
 
 ## API Limitations
 
@@ -23,7 +23,7 @@
 | 1m | **`pipe.description` é read-only via API** | `UpdatePipeInput` NÃO tem campo `description`. Só pode ser setado via UI (settings do pipe) | Ou setar manualmente no UI, ou colocar o link master em algum `phase_field.description` no Start Form (primeiro contato do usuário com o pipe) |
 | 1n | **Markdown confirmado pela doc oficial (validado 2026-04-20):** Links `[texto](url)` (sem espaço entre `]` e `(`), bold `**`, italic `*`, strike `~~`, listas, tabelas, imagens `![alt][1]`/`[1]: url`. **NÃO suportado:** HTML tags, headings `#`, code blocks, blockquotes. Field `label` **NÃO aplica markdown** (asteriscos literais). | — | Usar apenas markdown; evitar HTML; para headings usar bold + emoji |
 | 1o | **Quebra de linha em `phase.description` renderiza com `\n\n`** (parágrafo duplo). Textos longos em 1 linha **ficam cortados** no header da coluna/phase do Kanban. Limite visual estimado: ~60-70 chars antes de truncar. | Descrição longa parece sumir no UI mesmo estando no backend | Usar `\n\n` para quebrar em parágrafos; manter cada parágrafo ≤ 60 chars para evitar truncamento visual. Confirmado empiricamente em 2026-04-20 para Pipe Vendas Nexuz (Novo Lead phase) |
-| 3 | Dashboards NÃO podem ser criados via API | Sem mutation para dashboards | Playwright CLI (raríssimo) |
+| 3 | ~~Dashboards NÃO podem ser criados via API~~ **CORRIGIDO 2026-04-23**: Dashboards têm endpoint próprio em `https://dashboards-cubestore.pipefy.com/graphql` (Cube.js). Mutations: `CreateDashboard`, `CreateChart`, `UpdateChart`. Auth via JWT de sessão (capturar de live request — NÃO é o Bearer API). `page.evaluate(fetch)` é bloqueado por CORS; usar `page.context().request.post()` (APIRequestContext). Grid = 30 colunas. Ver `scripts/templates/bulk-create-dashboards.js` | Criação direta via API | Template `bulk-create-dashboards.js` |
 | 4 | PDF Templates NÃO configuráveis via API | Sem mutation para templates PDF | Playwright CLI (raríssimo) |
 | 5 | Email Inbox setup NÃO configurável via API | Configuração inicial requer UI | Playwright CLI (uma vez) |
 | 6 | Power-ups/integrations NÃO configuráveis via API | Slack, Teams etc. requerem UI | Configurar manualmente |
@@ -50,6 +50,10 @@
 | 27 | **Notificações nativas Pipefy existem e são automáticas** — sistema de sino + email integrado | Muitos devs criam webhooks redundantes por não saber disso | Antes de criar automação de alerta, verificar: assignee já é notificado nativamente em `card_late`, `card_expired`, `@mention`, `assignment`, phase change, card inbox email |
 | 28 | **`send_email_template` aceita `toEmail` dinâmico via slug de connector** | — | Exemplo: `toEmail="{{contatos_do_deal}}"` resolve runtime pro email do contato vinculado. Útil para cadências automáticas sem hardcode de endereços |
 | 29 | **Discovery queries essenciais**: `automationActions(repoId: "...")` retorna lista completa de actions disponíveis com eventsBlacklist e triggerEvents; `automationEvents` retorna events disponíveis com actionsBlacklist | Sem essas queries é impossível saber combinações bloqueadas | Sempre rodar antes de desenhar automação — `references/automation-catalog.md` tem os resultados capturados |
+| 30 | **Field Conditions malformadas quebram TODO o card drawer** — `conditionalField(cardId, repoId)` em `/graphql/core` retorna `INTERNAL_SERVER_ERROR` quando pelo menos 1 FC tem pattern inválido; UI mostra "Desculpe! Algo deu errado!" toasts + Fase atual vazia em TODOS os cards do pipe, não só nos cards afetados pela FC. | Pipe inteiro inutilizável mesmo com 1 FC quebrada | Pattern correto descoberto comparando com CRM templates: (a) `field_address` deve ser **internal_id numérico** (`"428488622"`), NÃO slug (`"origem"`); (b) cada phaseFieldId alvo precisa de **par show+hide**: `{actionId:"show",whenEvaluator:true}` + `{actionId:"hide",whenEvaluator:false}`. Validar rodando `conditionalField(cardId, repoId) { fieldsToHide { __typename } }` após criar. |
+| 31 | **Statement fields com label longo (>~100 chars) quebram o renderer** — Criar statement com conteúdo descritivo no `label` (ex. `"— Checklist Binário — 6 itens marcar conforme..."`) causa "Algo deu errado" toasts no card drawer | Drawer não renderiza phase fields | Pattern correto CRM: `label="Statement-{uuid}"` (curto, ~45 chars) + `description="<p>conteúdo real</p>"` (HTML wrapped). UI renderiza description abaixo do label — mesmo efeito visual sem quebrar. |
+| 32 | **Debugging UI-only bugs exige capturar `console` + `pageerror` + GraphQL errors em responses** | Sniff tradicional só captura request body, não detecta bugs JS do frontend | Template `debug-card-render.js` — registra listeners em `page.on('console')`, `page.on('pageerror')`, `page.on('response')` com parse JSON, e filtra `body.errors` para bugs GraphQL silenciosos |
+| 33 | **SEMPRE comparar com pipe template oficial Pipefy (ex.: [Sample] Funil de Vendas, CRM Template)** quando algo não renderiza mas API retorna dados | Pattern real de FCs/statements/etc só é visível em pipes criados via template (cópia de banco interno Pipefy) | Clonar ou querer dados de pipe template do marketplace. Schemas "válidos" são definidos lá, não no GraphQL public schema (que é permissivo demais). |
 
 ## UI-Only Operations (Playwright necessário)
 

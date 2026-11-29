@@ -221,3 +221,150 @@ A-07 (Qualif expired) e A-09 (Proposta expired) foram **deletadas** — eram web
 - n8n externo: 6 workflows (4 schedulers A-05/06/10/16 + 2 webhook receivers A-11/14)
 - Canal Discord #Comercial para broadcast coletivo
 - Zero backend custom em nexuz.com.br (plano original) — n8n substitui
+
+---
+
+## Dashboards (Run 2026-04-23)
+
+### Endpoint descoberto: `dashboards-cubestore.pipefy.com/graphql`
+
+Pipefy usa **Cube.js** (cubestore) para dashboards. Endpoint separado dos outros 3 já mapeados (`api.pipefy.com/graphql`, `app.pipefy.com/internal_api`, `app.pipefy.com/queries`).
+
+**Auth:** JWT no header `Authorization:` (sem prefix "Bearer"). Token é diferente do Bearer API — é um JWT de sessão do frontend com `authInfo.u.authenticationToken`. Não extrair via code; capturar de uma request live (ex.: reload da página de dashboards e interceptar o header via page.on('request')).
+
+**CORS:** `page.evaluate(fetch)` é bloqueado ("Failed to fetch") mesmo com `credentials: 'include'`. Usar `page.context().request.post()` (APIRequestContext Node-side) — funciona perfeitamente.
+
+### 3 mutations essenciais descobertas
+
+```graphql
+mutation CreateDashboard($name: String!) {
+  createDashboard(input: {name: $name}) { id name }
+}
+
+mutation CreateChart($dashboardId: Int!, $name: String!, $vizState: String!) {
+  createChart(input: {dashboardId: $dashboardId, name: $name, vizState: $vizState}) { id layout name vizState }
+}
+
+mutation UpdateChart($id: Int!, $layout: String, $name: String, $vizState: String) {
+  updateChart(id: $id, input: {layout: $layout, name: $name, vizState: $vizState}) { success }
+}
+```
+
+**Fluxo obrigatório:** CreateDashboard → CreateChart (N vezes) → UpdateChart (N vezes, só para layout — o Create não aceita layout).
+
+`vizState` e `layout` são **strings JSON** (não objetos). Sempre `JSON.stringify`.
+
+**IMPORTANTE:** CreateDashboard não passa `pipeId` — contexto vem do Referer/cookie da sessão. Dashboard fica vinculado ao pipe cuja URL estava ativa quando o fetch rolou.
+
+### Grid do Pipefy = 30 colunas (não 50)
+
+Ambos os samples CRM oficiais (307118663 e 307118660) têm max(x+w)=30. Nosso design spec usa grid 50 para legibilidade humana; o bulk-create script aplica `grid_scale=0.6` ao importar.
+
+### Schema Cube.js `Pipe_<id>` descoberto
+
+- **Measures:** `count`, `leadtime_hour_agg_avg`, `FieldValues.field_<internal_id>_agg_{sum|avg|rt}`
+- **Dimensions:** `currentPhase`, `title`, `CardLabels.name`, `CardAssignees.name`, `FieldValues.field_<internal_id>`, `PhaseTimeHistory.phaseName`
+- **TimeDimensions:** `createdAt`, `finishedAt`, `FieldValues.field_<id>` (se datetime), `PhaseTimeHistory.firstTimeIn`
+- **ChartType enum:** `pie` · `bar` · `number` · `line` · `area` · `table`
+- **Filter operators:** `set`, `equals`, `notEquals`, `gt`, `gte`, `lt`, `lte`, `contains`, `notContains`
+
+### ChartOptions úteis
+
+- `showComparison: true` → indicador Δ vs período anterior (requer timeDimension)
+- `showGoal: true` + `showGoalValue: N` → barra de progresso com meta (só em `chartType: number`)
+- `showLegend`, `showValues`, `horizontal`, `direction` → controles visuais
+
+### Outputs desta run
+
+- 4 dashboards criados em 307117441 (Vendas Nexuz):
+  - `190625` Meu Dia — Operacional (7 charts)
+  - `190626` Qualificação — Ops de Vendas (9 charts)
+  - `190627` Meu Funil — Diagnóstico (10 charts)
+  - `190628` Minha Evolução — Estratégico (8 charts)
+- Total: **34 charts**
+- Specs: `output/2026-04-20-162723/v1/specs/dashboards/` (4 JSON + README + COMPARISON)
+- PDD v6 §14.4 adicionada com mapa KPI → widget → campo-fonte + instrumentação
+- Templates reutilizáveis:
+  - `skills/pipefy-integration/scripts/templates/sniff-dashboard-config.js`
+  - `skills/pipefy-integration/scripts/templates/sniff-dashboard-mutation.js`
+  - `skills/pipefy-integration/scripts/templates/bulk-create-dashboards.js` ⭐
+  - `skills/pipefy-integration/scripts/templates/screenshot-dashboards.js`
+  - `skills/pipefy-integration/scripts/templates/update-chart-layout.js`
+
+### Decisão arquitetural: 4 painéis vs 3 (PDD original)
+
+User pediu separar Qualificação de Vendas (sugestão inspirada nos samples CRM, que usam 2 pipes distintos). Justificativa aceita:
+- Ops de Vendas passa 80% do tempo em Novo Lead + Qualificação — KPIs de velocidade/qualidade
+- Vendas de Demo em diante — KPIs de MRR/ticket/win rate
+- Misturar polui leitura operacional
+
+Solução adotada: **1 pipe + 4 painéis**. Qualificação focado nas 2 primeiras phases; Vendas dividido em Meu Dia (diário) + Meu Funil (semanal) + Minha Evolução (mensal) conforme PDD §14.
+
+### Anti-pattern: `page.evaluate(fetch)` para cubestore (bloqueado por CORS)
+
+Mesmo com origem app.pipefy.com + credentials: include, o browser fetch para dashboards-cubestore.pipefy.com retorna "Failed to fetch". Provavelmente CSP ou algum header de pre-flight OPTIONS. Solução sempre: usar `page.context().request.post()` (APIRequestContext).
+
+---
+
+## Fix "Fase atual" rendering (Run 2026-04-23)
+
+### Sintoma
+Card drawer mostrava "Fase atual — <phase>" com painel vazio + toasts "Desculpe! Algo deu errado!". `currentPhaseFields` via GraphQL retornava os fields corretamente — era bug 100% frontend.
+
+### Root causes descobertas (2 bugs sobrepostos)
+
+**Bug 1 — Field Conditions malformadas:**
+Query `conditionalField(cardId, repoId)` em `/graphql/core` retornava `INTERNAL_SERVER_ERROR`. Afeta rendering de TODO o drawer (não só a phase com FC). Nossos FCs criados via spec tinham 2 problemas:
+- `field_address` usava slug (`"origem"`) quando Pipefy espera `internal_id` numérico (`"428488622"`)
+- Cada action era só `show` com `whenEvaluator=true`. Pipefy exige par `show(true)+hide(false)` por phaseFieldId (a mutation aceita, mas runtime evaluator quebra).
+
+**Bug 2 — Statements com label descritivo longo:**
+Labels como `"— Checklist Binário — 6 itens marcar conforme qualifica..."` (>100 chars) causavam toasts "Algo deu errado" no drawer. CRM template usa `label="Statement-<uuid>"` + conteúdo em `description` como HTML.
+
+### Pattern correto para FieldConditionActionInput (descoberto via comparação com CRM template 307118663)
+
+```json
+{
+  "actions": [
+    { "actionId": "show", "phaseFieldId": "<internal_id>", "whenEvaluator": true },
+    { "actionId": "hide", "phaseFieldId": "<internal_id>", "whenEvaluator": false }
+  ],
+  "condition": {
+    "expressions": [
+      { "field_address": "<internal_id_do_gatilho>", "operation": "equals", "value": "X", "structure_id": 0 }
+    ],
+    "expressions_structure": [[0]]
+  }
+}
+```
+
+Para N fields a mostrar: adicionar 2 actions (show+hide) por field.
+
+### Pattern correto para Statement field
+
+```
+label:       "Statement-{uuid}"                    # curto, ~45 chars
+description: "<p>conteúdo humano legível</p>"      # HTML do conteúdo real
+```
+
+A UI do Pipefy rendereiza `description` HTML abaixo do label — mesmo comportamento funcional, sem quebrar renderer.
+
+### Diagnóstico técnico usado (reutilizável)
+
+`debug-card-render.js` — template novo que captura:
+- `console.error` eventos (via `page.on('console')`)
+- `pageerror` (exceptions não capturadas)
+- GraphQL responses com `errors` (via `page.on('response')`)
+
+Permite detectar rapidamente bugs JS + GraphQL sem depender só de sniff+screenshot.
+
+### Regra aplicada
+1. **Sempre comparar com template CRM (307118663 ou similar)** quando algo não renderiza no UI pero a API retorna dados. Estrutura de FCs e statements em templates oficiais é o ground-truth.
+2. **Pattern de FCs verificado:** rodar `conditionalField` query após criar FCs para validar runtime (não só sintaxe).
+3. **Pattern de statements:** não usar `label` para conteúdo descritivo. Usar `description` com HTML.
+
+### Fix completo aplicado 2026-04-23
+- Deletadas 6 FCs v1 (306681511..306681516) — pattern errado
+- Recriadas 6 FCs v2 (306687446..306687451) — pattern CRM
+- 8 statements corrigidos em 6 phases (Novo Lead, Qualificação x2, Demo, Proposta x2, Fechamento, DESCARTE)
+- Spec salvo: `output/2026-04-20-162723/v1/specs/05-field-conditions-v2.json`

@@ -1,0 +1,292 @@
+{
+  "_meta": {
+    "pipe_id": "307117441",
+    "pipe_name": "Vendas",
+    "dashboard_name": "Meu Funil — Diagnóstico",
+    "pdd_reference": "§14.2",
+    "audience": ["Gestão", "Ops de Vendas"],
+    "cadence": "semanal",
+    "description": "Visão de saúde do funil para identificar gargalos. Cobre MD-01, MD-04, MD-10 + distribuições."
+  },
+  "charts": [
+    {
+      "_id_pdd": "MD-funil",
+      "name": "Oportunidades por etapa",
+      "_description": "Funil visual: count de cards abertos (não GANHO/DESCARTE) por fase atual.",
+      "layout": { "x": 0, "y": 0, "w": 30, "h": 20 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441.currentPhase"],
+          "timeDimensions": [],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "notEquals", "values": ["GANHO", "DESCARTE"] }
+          ]
+        },
+        "chartType": "bar",
+        "pivotConfig": { "x": ["Pipe_307117441.currentPhase"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": true,
+          "xAxis": "Fase", "yAxis": "Oportunidades", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MD-01",
+      "name": "Win Rate (mês)",
+      "_description": "count(GANHO) ÷ count(GANHO + DESCARTE) no mês. Target ≥ 25%.",
+      "layout": { "x": 30, "y": 0, "w": 10, "h": 10 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441.currentPhase"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO", "DESCARTE"] }
+          ]
+        },
+        "chartType": "pie",
+        "pivotConfig": { "x": ["Pipe_307117441.currentPhase"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": true,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MD-ciclo",
+      "name": "Ciclo médio de venda (dias)",
+      "_description": "avg(leadtime) em horas dos deals fechados (GANHO) no mês. Dividir por 24 para dias.",
+      "layout": { "x": 40, "y": 0, "w": 10, "h": 10 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.leadtime_hour_agg_avg"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["GANHO"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "low",
+          "showGoal": true, "showGoalValue": 720,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MD-04",
+      "name": "No-show rate (Status demo)",
+      "_description": "Distribuição de Status demo (Realizada / No-show / Reagendada). Target No-show ≤ 15%.",
+      "layout": { "x": 30, "y": 10, "w": 20, "h": 10 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441_FieldValues.field_428488649"],
+          "timeDimensions": [],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441_FieldValues.field_428488649", "operator": "set" }
+          ]
+        },
+        "chartType": "pie",
+        "pivotConfig": { "x": ["Pipe_307117441_FieldValues.field_428488649"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": true,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_id_pdd": "MD-10",
+      "name": "Motivos de descarte",
+      "_description": "Distribuição dos 9 motivos de descarte (§13.1). Análise qualitativa de ICP/oferta.",
+      "layout": { "x": 0, "y": 20, "w": 30, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441_FieldValues.field_428488672"],
+          "timeDimensions": [],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441_FieldValues.field_428488672", "operator": "set" }
+          ]
+        },
+        "chartType": "bar",
+        "pivotConfig": { "x": ["Pipe_307117441_FieldValues.field_428488672"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": true,
+          "xAxis": "Motivo", "yAxis": "Quantidade", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_bonus": true,
+      "name": "Oportunidades por vendedor",
+      "_description": "Distribuição de deals abertos por responsável atribuído (Ops).",
+      "layout": { "x": 30, "y": 20, "w": 20, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441_CardAssignees.name"],
+          "timeDimensions": [],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "notEquals", "values": ["GANHO", "DESCARTE"] }
+          ]
+        },
+        "chartType": "pie",
+        "pivotConfig": { "x": ["Pipe_307117441_CardAssignees.name"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": true,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_bonus": true,
+      "name": "% Temperaturas (Frio/Morno/Quente)",
+      "_description": "Labels de classificação de leads. Inspirado em sample CRM.",
+      "layout": { "x": 0, "y": 38, "w": 25, "h": 15 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441.count"],
+          "dimensions": ["Pipe_307117441_CardLabels.name"],
+          "timeDimensions": [],
+          "order": { "Pipe_307117441.count": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441_CardLabels.name", "operator": "set" },
+            { "member": "Pipe_307117441.currentPhase", "operator": "notEquals", "values": ["GANHO", "DESCARTE"] }
+          ]
+        },
+        "chartType": "pie",
+        "pivotConfig": { "x": ["Pipe_307117441_CardLabels.name"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": true,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27202 #10",
+      "_gap_id": "G1",
+      "name": "Receita prevista por vendedor (R$)",
+      "_description": "Σ MRR dos deals abertos por responsável. Forecast por pessoa do time.",
+      "layout": { "x": 0, "y": 53, "w": 30, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441_FieldValues.field_428488660_agg_sum"],
+          "dimensions": ["Pipe_307117441_CardAssignees.name"],
+          "timeDimensions": [],
+          "order": { "Pipe_307117441_FieldValues.field_428488660_agg_sum": "desc" },
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "notEquals", "values": ["GANHO", "DESCARTE"] },
+            { "member": "Pipe_307117441_FieldValues.field_428488660", "operator": "set" }
+          ]
+        },
+        "chartType": "bar",
+        "pivotConfig": { "x": ["Pipe_307117441_CardAssignees.name"], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": true,
+          "xAxis": "Vendedor", "yAxis": "MRR previsto (R$)", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    },
+    {
+      "_sample_origin": "27202 #14",
+      "_gap_id": "G3",
+      "name": "Oportunidades abertas × temperatura",
+      "_description": "Tabela de deals abertos: título, temperatura e responsável. Lista visual para 1-on-1 semanal.",
+      "layout": { "x": 30, "y": 53, "w": 20, "h": 18 },
+      "vizState": {
+        "query": {
+          "measures": [],
+          "dimensions": [
+            "Pipe_307117441_CardLabels.name",
+            "Pipe_307117441.title",
+            "Pipe_307117441_CardAssignees.name"
+          ],
+          "timeDimensions": [],
+          "filters": [
+            { "member": "Pipe_307117441_CardLabels.name", "operator": "set" },
+            { "member": "Pipe_307117441.currentPhase", "operator": "notEquals", "values": ["GANHO", "DESCARTE"] }
+          ]
+        },
+        "chartType": "table",
+        "pivotConfig": { "x": ["Pipe_307117441_CardLabels.name", "Pipe_307117441.title"], "y": [], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": false, "showComparisonDirection": "high",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": false, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 200
+      }
+    },
+    {
+      "_bonus": true,
+      "name": "Receita perdida este mês (R$)",
+      "_description": "Σ MRR dos deals que chegaram a DESCARTE no mês. Dimensiona custo de oportunidade.",
+      "layout": { "x": 25, "y": 38, "w": 25, "h": 15 },
+      "vizState": {
+        "query": {
+          "measures": ["Pipe_307117441_FieldValues.field_428488660_agg_sum"],
+          "timeDimensions": [
+            { "dimension": "Pipe_307117441.finishedAt", "dateRange": "This month" }
+          ],
+          "filters": [
+            { "member": "Pipe_307117441.currentPhase", "operator": "equals", "values": ["DESCARTE"] }
+          ]
+        },
+        "chartType": "number",
+        "pivotConfig": { "x": [], "y": ["measures"], "fillMissingDates": true, "joinDateRange": false },
+        "chartOptions": {
+          "direction": false, "horizontal": true,
+          "showComparison": true, "showComparisonDirection": "low",
+          "showGoal": false, "showGoalValue": 0,
+          "showLegend": true, "showValues": false,
+          "xAxis": "", "yAxis": "", "colorAxis": ""
+        },
+        "limit": 10000
+      }
+    }
+  ]
+}

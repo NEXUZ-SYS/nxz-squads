@@ -744,6 +744,69 @@ Visão de evolução temporal para acompanhamento estratégico.
 | 4 | Por ICP | Métricas segmentadas QS vs FS | 6 meses |
 | 5 | Por origem | Métricas segmentadas Inbound vs Outbound vs Indicação | 6 meses |
 
+### 14.4 Implementação técnica no Pipefy (Cube.js) — adicionado 2026-04-23
+
+Os 3 dashboards são instanciados no Pipe Vendas (`307117441`) via endpoint
+`dashboards-cubestore.pipefy.com/graphql`. Cada widget carrega uma configuração
+`vizState` Cube.js apontando para o cubo `Pipe_307117441`.
+
+**Arquitetura 4 painéis (pós checkpoint 2026-04-23):**
+
+| Painel | JSON | Widgets | Audience | Cadência |
+|---|---|---|---|---|
+| **Qualificação** | `00-qualificacao.json` | 9 | Ops de Vendas | Diário/semanal |
+| **Vendas — Meu Dia** | `01-meu-dia.json` | 7 | Ops de Vendas | Diário |
+| **Vendas — Meu Funil** | `02-meu-funil.json` | 10 | Gestão + Ops | Semanal |
+| **Vendas — Minha Evolução** | `03-minha-evolucao.json` | 8 | Gestão (Sponsor) + Vendas | Mensal |
+
+Base path: `squads/nxz-pipefy-setup/output/2026-04-20-162723/v1/specs/dashboards/`
+
+Total: **34 widgets** cobrindo 15/16 KPIs do §8 (MD-09 Reativação Nutrição = v2) + widgets bônus adaptados dos samples CRM oficiais do Pipefy (27202 Funil de Vendas + 27196 Qualificação de Leads).
+
+**Justificativa da separação Qualificação ↔ Vendas:** Ops de Vendas gasta 80% do tempo em Novo Lead + Qualificação (triagem, cadência, discovery) — KPIs de velocidade e qualidade de leads. A partir de Demo Agendada o foco muda para conversão e receita — KPIs de MRR, ticket médio, win rate. Misturar atrapalha o tempo de resposta operacional. O próprio template CRM do Pipefy separa em 2 pipes; aqui fazemos com 1 pipe + 4 painéis distintos.
+
+#### 14.4.1 Mapa KPI → Widget → Campo-fonte
+
+| KPI | Widget | chartType | Measure Cube.js | Dimension / Filter | Internal IDs |
+|---|---|---|---|---|---|
+| MT-01 MRR novo | Meu Dia #1 | `number` | `field_428488660_agg_sum` | finishedAt=This month, currentPhase=GANHO | MRR=428488660 |
+| MT-02 Nº fechamentos | Meu Dia #2 | `number` | `Pipe.count` | finishedAt=This month, currentPhase=GANHO | phase GANHO=342928175 |
+| MT-03 Ticket médio | Meu Dia #3, Evolução #2 | `number`+`area` | `field_428488660_agg_avg` | finishedAt + currentPhase=GANHO | MRR=428488660 |
+| MA-01 Demos/mês | Meu Dia #4 | `number` | `Pipe.count` | PhaseTimeHistory.firstTimeIn=This month, phaseName="Demo Agendada" | — |
+| MA-02 Propostas/mês | Meu Dia #5 | `number` | `Pipe.count` | PhaseTimeHistory.firstTimeIn=This month, phaseName="Proposta" | — |
+| MA-03 Leads outbound | Meu Dia #6 | `number` | `Pipe.count` | createdAt=This week, field_428488622=Outbound | Origem=428488622 |
+| MD-01 Win Rate | Meu Funil #2, Evolução #3 | `pie`+`bar` | `Pipe.count` by `currentPhase` | currentPhase IN [GANHO, DESCARTE] | — |
+| MD-02/03 Ciclo médio | Meu Funil #3, Evolução #4 | `number`+`line` | `leadtime_hour_agg_avg` | finishedAt + currentPhase=GANHO (separar por ICP via filtro adicional) | — |
+| MD-04 No-show rate | Meu Funil #4 | `pie` | `Pipe.count` | dimension=`field_428488649` | Status demo=428488649 |
+| MD-05/06/07/08 Conversões | Meu Funil #1 (funil visual) | `bar` | `Pipe.count` by `currentPhase` | currentPhase != GANHO/DESCARTE | — |
+| MD-09 Reativação Nutrição | — | `number` | (requer Pipe Nutrição futuro) | — | fora de escopo v1 |
+| MD-10 Motivos descarte | Meu Funil #5 | `bar` | `Pipe.count` | dimension=`field_428488672` | Motivo=428488672 |
+| Por ICP | Evolução #5 | `bar` | `count` + `field_428488660_agg_sum` | dimension=`field_428488628` | ICP=428488628 |
+| Por origem | Evolução #6 | `bar` | `Pipe.count` | dimension=`field_428488622` | Origem=428488622 |
+
+#### 14.4.2 Instrumentação — pré-requisitos para instrumentar os KPIs
+
+Para que os dashboards produzam dados reais, os seguintes **campos já configurados** precisam ser preenchidos com disciplina pelo time:
+
+| Disciplina | Campo (internal_id) | Quem preenche | Quando |
+|---|---|---|---|
+| **MRR obrigatório no GANHO** | MRR (R$) `428488660` | Ops de Vendas | Antes de mover para GANHO |
+| **Motivo descarte obrigatório** | Motivo descarte `428488672` | Ops de Vendas | Antes de mover para DESCARTE (R25 já enforce) |
+| **Origem no start form** | Origem `428488622` | Ops ou lead inbound | Criação do card |
+| **ICP no start form** | ICP `428488628` | Ops de Vendas | Criação (outbound) ou qualificação (inbound) |
+| **Status demo após demo** | Status demo `428488649` | Ops de Vendas | Após cada demo (mesmo no-show) |
+| **Labels Quente/Morno/Frio** | labels `317580100..317580102` | Ops de Vendas | Revisão semanal |
+| **Assignee Ops** | `Ops responsável` `428488629` + CardAssignees | Ops de Vendas | Criação do card |
+
+#### 14.4.3 Limitações conhecidas
+
+1. **MD-09 Taxa reativação Nutrição** — requer Pipe Nutrição separado (fora do escopo v1). Sem widget no v1.
+2. **Ciclo médio em dias** — Cube.js retorna `leadtime_hour` (horas). Divisão por 24 é apresentacional no chartOption (não afeta valor).
+3. **Win Rate em %** — o sample CRM usa `pie` com as 2 fatias (GANHO/DESCARTE). Cálculo exato (%) é feito pelo renderer do Pipefy.
+4. **Comparison vs mês anterior** — `showComparison: true` no `chartOptions` ativa o indicador Δ automaticamente quando há `timeDimension`.
+5. **Goal line** — `showGoal: true` + `showGoalValue: N` desenha linha de meta nos widgets `number`.
+6. **Dashboards não têm endpoint público** — criação via UI Playwright OR replay de internal mutation (a capturar).
+
 ---
 
 ## 15. Precificação
