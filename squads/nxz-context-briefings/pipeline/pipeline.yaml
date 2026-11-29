@@ -1,0 +1,4 @@
+name: "nxz Context Briefing Pipeline"
+description: "Pipeline para producao de briefings de contexto da nxz"
+version: "1.0.0"
+entry: ../squad.yaml

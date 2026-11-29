@@ -1,0 +1,5 @@
+path,displayName,icon,role,skills
+./agents/researcher.agent.md,Roberto Referência,🔍,Pesquisa informacoes atualizadas sobre o tema do briefing via web e documentacao,web_search;web_fetch
+./agents/analyst.agent.md,Ana Análise,📊,Analisa briefings existentes e cria plano detalhado para o novo briefing,
+./agents/writer.agent.md,Bianca Briefing,✍️,Escreve o briefing completo seguindo o plano e enriquecido com pesquisa,
+./agents/reviewer.agent.md,Vera Veredito,✅,Avalia qualidade e consistencia do briefing produzido,

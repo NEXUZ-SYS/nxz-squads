@@ -1,0 +1,52 @@
+code: nxz-context-briefings
+name: "nxz Context Briefing Creator"
+description: >
+  Squad que produz briefings de contexto detalhados para a nxz. Cada execucao
+  foca em um briefing especifico: negocios, produto individual (NXZ ERP, NXZ Go,
+  NXZ KDS, NXZ Delivery) com descricao de cada modulo, ou personas. Usa os
+  briefings existentes em context/ como referencia de estrutura.
+version: "1.0.0"
+skills:
+  - web_search
+  - web_fetch
+
+config:
+  reference_dir: "context/"
+  company_context: "_opensquad/_memory/company.md"
+  output_format: "markdown"
+
+data:
+  - pipeline/data/research-brief.md
+  - pipeline/data/quality-criteria.md
+  - pipeline/data/output-examples.md
+
+pipeline:
+  steps:
+    - id: checkpoint-select-briefing
+      file: pipeline/steps/step-01-checkpoint-select-briefing.md
+      type: checkpoint
+    - id: research
+      file: pipeline/steps/step-02-research.md
+      agent: researcher
+      execution: subagent
+    - id: analyze
+      file: pipeline/steps/step-03-analyze.md
+      agent: analyst
+      execution: subagent
+    - id: checkpoint-approve-plan
+      file: pipeline/steps/step-04-checkpoint-approve-plan.md
+      type: checkpoint
+    - id: write-briefing
+      file: pipeline/steps/step-05-write-briefing.md
+      agent: writer
+      execution: inline
+    - id: checkpoint-review-draft
+      file: pipeline/steps/step-06-checkpoint-review-draft.md
+      type: checkpoint
+    - id: review
+      file: pipeline/steps/step-07-review.md
+      agent: reviewer
+      execution: inline
+    - id: checkpoint-approval
+      file: pipeline/steps/step-08-checkpoint-approval.md
+      type: checkpoint
